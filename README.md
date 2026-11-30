@@ -1,11 +1,27 @@
 Laravel Octane Dockerfile
 ===
 
-Lightweight & optimized Multi-Arch Docker Images (amd64/arm64) for PHP-8.2 with essential extensions on top of latest Alpine Linux ready for Laravel served by Octane and RoadRunner.
+Multi-Arch Docker Images (amd64/arm64) based on `php:8.3-cli-alpine`, ready for Laravel served by Octane and RoadRunner 3.0.1.
 
 ## Extensions & Packages
 
-TODO
+The image includes Composer 2.10.3, Supervisor, Supercronic, the PostgreSQL client, and musl locales.
+
+Additional PHP extensions: `bcmath`, `bz2`, `gd` (FreeType, JPEG, WebP), `imap` (SSL and Kerberos), `pcntl`, `pdo_pgsql`, `pgsql`, `redis` 6.3.0, `soap`, `sockets`, and `zip`. IMAP is compiled from the bundled PHP 8.3 sources.
+
+Development builds also include Bash, Node.js, pnpm, and the `sail` user (UID 1337).
+
+## Building
+
+```bash
+docker buildx build --pull --platform linux/amd64 --build-arg APP_ENV=production -t iolk/laravel-octane:latest --push .
+docker buildx build --pull --platform linux/amd64 --build-arg APP_ENV=development -t iolk/laravel-octane:latest:dev --push .
+docker buildx build --pull --platform linux/amd64 -t iolk/laravel-cad:latest --push .
+```
+
+The base image stays on the PHP 8.3 CLI branch. Use `--pull` to receive updates to the `php:8.3-cli-alpine` tag when rebuilding.
+
+The included RoadRunner configurations preserve the previous middleware execution order. When supplying a custom configuration, follow the [RoadRunner 3 migration guide](https://github.com/roadrunner-server/docs/blob/release/v3/intro/v3-migration.md), including reversing the middleware list used with earlier versions.
 
 ## Replacing sail image in dev
 
@@ -18,7 +34,7 @@ composer require laravel/octane
 php artisan octane:install
 
 # Required to run --watch
-npm install --save-dev chokidar
+pnpm add --save-dev chokidar
 ```
 
 Finally in `docker-compose.yml` change `laravel.test` with:
@@ -35,4 +51,3 @@ laravel.test:
     networks:
         - sail
 ```
-
