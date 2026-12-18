@@ -3,7 +3,7 @@
 FROM ghcr.io/roadrunner-server/roadrunner:3.0.1 AS roadrunner
 FROM composer:2.10.3 AS composer
 
-FROM php:8.3-cli-alpine
+FROM php:8.5-cli-alpine
 
 # Install roadrunner - https://roadrunner.dev/
 COPY --from=roadrunner /usr/bin/rr /usr/local/bin/rr
@@ -90,12 +90,11 @@ RUN set -eux \
     # Install pgsql
     && docker-php-ext-install -j"$(nproc)" pgsql \
     \
-    # Install imap
-    && PHP_OPENSSL=yes docker-php-ext-configure imap --with-kerberos --with-imap-ssl \
-    && docker-php-ext-install -j"$(nproc)" imap \
+    # Install imap (PECL since PHP 8.4; unbundled from core)
+    && printf '\n\n' | pecl install imap \
+    && docker-php-ext-enable imap \
     \
-    # Install ftp (with OpenSSL → ftp_ssl_connect for FTPS)
-    && docker-php-ext-configure ftp --with-openssl-dir=/usr \
+    # Install ftp (OpenSSL/FTPS is auto-detected since PHP 8.5)
     && docker-php-ext-install -j"$(nproc)" ftp \
     \
     # Install redis
