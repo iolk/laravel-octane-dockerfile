@@ -94,7 +94,8 @@ RUN set -eux \
     && printf '\n\n' | pecl install imap \
     && docker-php-ext-enable imap \
     \
-    # Install ftp (OpenSSL/FTPS is auto-detected since PHP 8.5)
+    # Install ftp (PHP 8.4+: --with-ftp-ssl; docker-php-ext-install alone leaves FTPS off)
+    && docker-php-ext-configure ftp --with-ftp-ssl \
     && docker-php-ext-install -j"$(nproc)" ftp \
     \
     # Install redis
